@@ -9,6 +9,7 @@ import {
   UpdateProductSchema,
 } from '@/app/admin/products/products.types';
 import { CreateProductSchemaServer } from '@/app/admin/products/schema';
+import { revalidatePath } from 'next/cache';
 // CHANGED: remove unused import
 // import { revalidatePath } from 'next/cache';
 
@@ -52,6 +53,8 @@ export const createProduct = async ({
     throw new Error(`Error creating product: ${error.message}`);
   }
 
+   revalidatePath('/admin/products');
+
   return data;
 };
 
@@ -81,6 +84,8 @@ export const updateProduct = async ({
     throw new Error(`Error updating product: ${error.message}`);
   }
 
+  revalidatePath('/admin/products');
+
   return data;
 };
 
@@ -91,4 +96,6 @@ export const deleteProduct = async (id: number) => {
   if (error) {
     throw new Error(`Error deleting product: ${error.message}`);
   }
+
+  revalidatePath('/admin/products');
 };

@@ -5,6 +5,7 @@ import slugify from "slugify";
 import { CategoriesWithProductsResponse } from "@/app/admin/categories/categories.types";
 import { CreateCategorySchemaServer, UpdateCategorySchema } from "@/app/admin/categories/create-category.schema";
 import { createClient } from "@/supabase/server";
+import { revalidatePath } from "next/cache";
 // CHANGED: remove unused import from zod
 
 export const getCategoriesWithProducts = async (): Promise<CategoriesWithProductsResponse> => {
@@ -71,6 +72,8 @@ export const createCategory = async ({
 
   if (error) throw new Error(`Error creating category: ${error.message}`);
 
+  revalidatePath('/admin/categories');
+
   return data;
 };
 
@@ -80,12 +83,16 @@ export const updateCategory = async ({
   slug,
 }: UpdateCategorySchema) => {
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('category')
     .update({ name, imageUrl })
     .match({ slug });
 
   if (error) throw new Error(`Error updating category: ${error.message}`);
+
+  revalidatePath('/admin/categories');
+
+  return data;
 };
 
 export const deleteCategory = async (id: number) => {
@@ -93,6 +100,8 @@ export const deleteCategory = async (id: number) => {
   const { error } = await supabase.from('category').delete().match({ id });
 
   if (error) throw new Error(`Error deleting category: ${error.message}`);
+
+  revalidatePath('/admin/categories');
 };
 
 export const getCategoryData = async () => {
